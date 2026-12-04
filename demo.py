@@ -36,31 +36,21 @@ def run_demo():
 
     while not game.game_over:
         action = agent.choose_move(game)
-
         print(f"Move {game.moves + 1}: {action}")
-
-        state, reward, game_over = game.take_action(action)
-
-        print(f"Current state: {state}")
-        print(f"Reward: {reward}")
-
+        game.take_action(action)
         game.display()
 
     print("Game finished.")
+    print(f"Reason: {game.end_reason}")
     print(f"Total moves: {game.moves}")
     print(f"Total reward: {game.total_reward}")
 
 
-
-
-
 def run_snake_demo():
-
     game = SnakeGame(
         board_size=4,
         max_moves=30
     )
-
     agent = RandomAgent()
 
     print("\nSNAKE GAME")
@@ -72,16 +62,9 @@ def run_snake_demo():
     game.display()
 
     while not game.game_over:
-
         action = agent.choose_move(game)
-
         print(f"Move {game.moves + 1}: {action}")
-
-        state, reward, game_over = game.take_action(action)
-
-        print(f"Reward: {reward}")
-        print(f"Score: {game.score}")
-
+        game.take_action(action)
         game.display()
 
     print("Snake game finished.")
@@ -89,6 +72,7 @@ def run_snake_demo():
     print(f"Total moves: {game.moves}")
     print(f"Food collected: {game.score}")
     print(f"Total reward: {game.total_reward}")
+
 
 if __name__ == "__main__":
     run_demo()
