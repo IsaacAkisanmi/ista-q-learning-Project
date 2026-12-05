@@ -16,8 +16,10 @@ class RandomAgent:  #define a class for agent
         return random.choice(legal_moves) #return a random action from the list
 
 class QLearningAgent:
-    def __init__(self, epsilon=0.1):
+    def __init__(self, epsilon=0.1, alpha=0.1, gamma=0.9):
         self.epsilon = epsilon
+        self.alpha = alpha  # How much each update changes the old value
+        self.gamma = gamma  # How much future rewards count
         self.q_values = {}
 
     def choose_move(self, game):
@@ -25,6 +27,7 @@ class QLearningAgent:
         if not legal_moves:
             raise RuntimeError("No legal moves are available.")
 
+    
         # Explore by choosing a random legal move.
         if random.random() < self.epsilon:
             return random.choice(legal_moves)
@@ -43,6 +46,29 @@ class QLearningAgent:
             if score == best_score
         ]
         return random.choice(best_moves)
+
+    def update_q_value(
+        self, state, move, reward, next_state, done, next_legal_moves
+    ):
+        key = (state, move)
+        old_value = self.q_values.get(key, 0.0)
+
+        # Start with the immediate reward.
+        target = reward
+
+        # Include the best legal next move's value if the game continues.
+        if not done:
+            best_next_value = max(
+                (
+                    self.q_values.get((next_state, next_move), 0.0)
+                    for next_move in next_legal_moves
+                ),
+                default=0.0
+            )
+            target += self.gamma * best_next_value
+
+        self.q_values[key] = old_value + self.alpha * (target - old_value)
+
 
 
 #References:
