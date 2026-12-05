@@ -161,35 +161,49 @@ class TreasureHunt:
 
         return self.get_state(), reward, self.game_over
 
-    def display(self):  #Print the current game board.
-        
-        print()
+    def display(self, as_grid=False):
+        # Use the current Treasure Hunt state to build the board
+        agent_position = self.get_state()
+        board = []
 
         for row in range(self.board_size):
+            row_symbols = []
 
             for column in range(self.board_size):
-
                 position = (row, column)
 
-                if position == self.agent_position:
+                if position == agent_position:
                     symbol = "A"
-
                 elif position == self.treasure_position:
                     symbol = "T"
-
                 elif position in self.obstacles:
                     symbol = "#"
-
                 elif position in self.harmful_spaces:
                     symbol = "X"
-
                 else:
                     symbol = "."
 
-                print(symbol, end=" ")
+                row_symbols.append(symbol)
 
-            print()
+            board.append(row_symbols)
 
+        # Return the board as BGR colors for OpenCV
+        if as_grid:
+            colors = {
+                "A": (0, 255, 0),
+                "T": (0, 215, 255),
+                "#": (120, 120, 120),
+                "X": (0, 0, 255),
+                ".": (0, 0, 0)
+            }
+            return np.array(
+                [[colors[symbol] for symbol in row] for row in board],
+                dtype=np.uint8
+            )
+
+        print()
+        for row_symbols in board:
+            print(" ".join(row_symbols) + " ")
         print()
 
     def get_result(self): #Return information about the current game.
