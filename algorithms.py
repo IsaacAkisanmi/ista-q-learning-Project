@@ -69,7 +69,36 @@ class QLearningAgent:
 
         self.q_values[key] = old_value + self.alpha * (target - old_value)
 
+def treasure_hunt_features(game, state, move):
+    directions = {
+        "UP": (-1, 0),
+        "DOWN": (1, 0),
+        "LEFT": (0, -1),
+        "RIGHT": (0, 1)
+    }
 
+    # Find where the agent would land after this move.
+    row, column = state
+    row_change, column_change = directions[move]
+    next_row = row + row_change
+    next_column = column + column_change
+    next_position = (next_row, next_column)
+
+    # Scale the distance to the treasure to a value between 0 and 1.
+    treasure_row, treasure_column = game.treasure_position
+    distance = abs(next_row - treasure_row) + abs(next_column - treasure_column)
+    max_distance = max(1, 2 * (game.board_size - 1))
+    reaches_treasure = next_position == game.treasure_position
+
+    # Describe the move without playing it.
+    return {
+        "bias": 1.0,
+        "distance_to_treasure": distance / max_distance,
+        "reaches_treasure": float(reaches_treasure),
+        "enters_hazard": float(
+            next_position in game.harmful_spaces and not reaches_treasure
+        )
+    }
 
 #References:
 #youtube video - 
