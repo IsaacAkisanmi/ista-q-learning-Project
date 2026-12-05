@@ -7,6 +7,7 @@ problems.py
 
 """
 import random
+import numpy as np
 
 class TreasureHunt:
    
@@ -419,42 +420,44 @@ class SnakeGame: # grid-based Snake game implementation
 
         return self.get_state(), reward, self.game_over
 
-    def display(self):  #Print the Snake board.
-    
-    
-        print()
+    def display(self, as_grid=False):
+        # Using the current Snake state to build the board
+        snake, food_position, _ = self.get_state()
+        board = []
 
         for row in range(self.board_size):
+            row_symbols = []
 
             for column in range(self.board_size):
-
                 position = (row, column)
 
-                if position == self.snake[0]:
+                if position == snake[0]:
                     symbol = "H"
-
-                elif position in self.snake[1:]:
+                elif position in snake[1:]:
                     symbol = "o"
-
-                elif position == self.food_position:
+                elif position == food_position:
                     symbol = "F"
-
                 else:
                     symbol = "."
 
-                print(symbol, end=" ")
+                row_symbols.append(symbol)
 
-            print()
+            board.append(row_symbols)
+
+        # Return the board as BGR colors for OpenCV
+        if as_grid:
+            colors = {
+                "H": (0, 255, 0),
+                "o": (0, 128, 0),
+                "F": (0, 0, 255),
+                ".": (0, 0, 0)
+            }
+            return np.array(
+                [[colors[symbol] for symbol in row] for row in board],
+                dtype=np.uint8
+            )
 
         print()
-
-    def get_result(self): #Return information about the current game.
-        
-
-        return {
-            "moves": self.moves,
-            "score": self.score,
-            "total_reward": self.total_reward,
-            "game_over": self.game_over,
-            "end_reason": self.end_reason
-        }
+        for row_symbols in board:
+            print(" ".join(row_symbols) + " ")
+        print()
