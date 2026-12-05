@@ -2,25 +2,32 @@
 This file will contain code for performing your comparisons. It should perform (or have a setting that lets us perform) ***ALL*** your comparisons when run. 
 We recommend adding the ability to run a subset of the comparisons for testing purposes (as illustrated below). 
 '''
-import problems as prb
-import algorithms as alg
+import random
 
-compsToRun = [0]
+from algorithms import QLearningAgent
+from problems import TreasureHunt
 
-if 0 in compsToRun: 
-  winsZero=0
-  winsOne=0
-  draws=0
-   
-  for i in range(100):
-    compGame = prb.Game(prb.TicTacToe(),alg.RandomAgent(),alg.RandomAgent(),False)
-    outcome  = compGame.playGame()
-    if outcome == 0:
-      winsZero+=1
-    if outcome == 1:
-      winsOne+=1
-    if outcome == -1:
-      draws+=1  
-      
-  print(f"P0 Wins: {winsZero}\nP1 Wins: {winsOne}\nDraws: {draws}")  
+
+def train_agent(game, agent, episodes):
+    for _ in range(episodes):
+        state = game.reset()
+
+        while not game.game_over:
+            move = agent.choose_move(game)
+            next_state, reward, done = game.take_action(move)
+            next_legal_moves = [] if done else game.getLegalMoves()
+
+            agent.update_q_value(
+                state, move, reward, next_state, done, next_legal_moves
+            )
+            state = next_state
+
+
+if __name__ == "__main__":
+    random.seed(450)
+    game = TreasureHunt()
+    agent = QLearningAgent()
+
+    train_agent(game, agent, episodes=1_000)
+    print(f"Q-table entries after training: {len(agent.q_values)}")
   
