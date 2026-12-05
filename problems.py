@@ -68,7 +68,8 @@ class TreasureHunt:
         return self.agent_position
 
     def getLegalMoves(self):   #Return the actions currently available to the agent.
-       
+        if self.game_over:
+            return []
 
         movements = {
             "UP": (-1, 0),

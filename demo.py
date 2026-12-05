@@ -17,8 +17,19 @@
 # demoGame = prb.Game(prb.TicTacToe(),alg.RandomAgent(),alg.RandomAgent())
 # demoGame.playGame()
 
+import cv2
+
 from problems import TreasureHunt, SnakeGame
 from algorithms import RandomAgent
+
+
+def show_board(game):
+    grid = game.display(as_grid=True)
+    frame = cv2.resize(
+        grid, None, fx=80, fy=80, interpolation=cv2.INTER_NEAREST
+    )
+    cv2.imshow("Game", frame)
+    cv2.waitKey(150)
 
 
 def run_demo():
@@ -26,19 +37,12 @@ def run_demo():
     agent = RandomAgent()
 
     print("TREASURE HUNT")
-    print("A = Agent")
-    print("T = Treasure")
-    print("# = Obstacle")
-    print("X = Harmful space")
-    print(". = Open space")
-
-    game.display()
+    show_board(game)
 
     while not game.game_over:
         action = agent.choose_move(game)
-        print(f"Move {game.moves + 1}: {action}")
         game.take_action(action)
-        game.display()
+        show_board(game)
 
     print("Game finished.")
     print(f"Reason: {game.end_reason}")
@@ -47,25 +51,16 @@ def run_demo():
 
 
 def run_snake_demo():
-    game = SnakeGame(
-        board_size=4,
-        max_moves=30
-    )
+    game = SnakeGame(board_size=4, max_moves=30)
     agent = RandomAgent()
 
     print("\nSNAKE GAME")
-    print("H = Snake head")
-    print("o = Snake body")
-    print("F = Food")
-    print(". = Open space")
-
-    game.display()
+    show_board(game)
 
     while not game.game_over:
         action = agent.choose_move(game)
-        print(f"Move {game.moves + 1}: {action}")
         game.take_action(action)
-        game.display()
+        show_board(game)
 
     print("Snake game finished.")
     print(f"Reason: {game.end_reason}")
@@ -75,5 +70,10 @@ def run_snake_demo():
 
 
 if __name__ == "__main__":
-    run_demo()
-    run_snake_demo()
+    try:
+        run_demo()
+        cv2.waitKey(750)
+        run_snake_demo()
+        cv2.waitKey(750)
+    finally:
+        cv2.destroyAllWindows()
