@@ -121,5 +121,55 @@ def treasure_hunt_features(game, state, move):
             next_position in game.harmful_spaces and not reaches_treasure
         ),
     }
+
+def snake_features(game, state, move):
+    # Use the supplied state to see where the snake's head would land.
+    snake, food_position, _ = state
+    head_row, head_column = snake[0]
+    row_change, column_change = game.movements[move]
+    next_head = (head_row + row_change, head_column + column_change)
+    eats_food = next_head == food_position
+
+    # The tail moves out of the way unless the snake eats.
+    occupied = snake if eats_food else snake[:-1]
+    collision = game.hits_wall(next_head) or next_head in occupied
+
+    # Check whether the move gets the snake closer to food.
+    distance_to_food = 0.0
+    moves_closer = False
+    if food_position is not None:
+        food_row, food_column = food_position
+        old_distance = abs(head_row - food_row) + abs(head_column - food_column)
+        next_distance = (
+            abs(next_head[0] - food_row) + abs(next_head[1] - food_column)
+        )
+        max_distance = 2 * (game.board_size - 1)
+        distance_to_food = min(next_distance / max_distance, 1.0)
+        moves_closer = next_distance < old_distance
+
+    # Count the safe moves the snake would have on its next turn.
+    safe_exits = 0
+    if not collision:
+        next_snake = (next_head,) + occupied
+        for next_move, (dr, dc) in game.movements.items():
+            if next_move == game.opposite_directions[move]:
+                continue
+
+            exit_position = (next_head[0] + dr, next_head[1] + dc)
+            if (
+                not game.hits_wall(exit_position)
+                and exit_position not in next_snake[:-1]
+            ):
+                safe_exits += 1
+
+    return {
+        "bias": 1.0,
+        "distance_to_food": distance_to_food,
+        "moves_closer": float(moves_closer),
+        "eats_food": float(eats_food),
+        "collision": float(collision),
+        # There are three directions available before checking for collisions.
+        "safe_exits": safe_exits / 3,
+    }
 #References:
 #youtube video - 
